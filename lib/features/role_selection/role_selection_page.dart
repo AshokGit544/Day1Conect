@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -76,6 +77,7 @@ class RoleSelectionPage extends StatelessWidget {
                                     'learner',
                                   );
 
+                                  // ignore: use_build_context_synchronously
                                   Navigator.of(context)
                                       .pushReplacement(
                                     MaterialPageRoute(
@@ -99,6 +101,7 @@ class RoleSelectionPage extends StatelessWidget {
                                     'mentor',
                                   );
 
+                                  // ignore: use_build_context_synchronously
                                   Navigator.of(context)
                                       .pushReplacement(
                                     MaterialPageRoute(

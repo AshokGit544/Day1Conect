@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../support/support_request_page.dart';
 import 'my_requests_page.dart';
 import '../profile/profile_page.dart';
+import '../notifications/notifications_page.dart';
 import '../auth/login_page.dart';
 
 class LearnerDashboard extends StatelessWidget {
@@ -30,28 +31,37 @@ class LearnerDashboard extends StatelessWidget {
         title: const Text('Day1Connect'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.notifications),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      const ProfilePage(),
+                  builder: (_) => const NotificationsPage(),
                 ),
               );
             },
-            icon: const Icon(Icons.person),
           ),
           IconButton(
-            onPressed: () => logout(context),
+            icon: const Icon(Icons.person),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProfilePage(),
+                ),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
+            onPressed: () => logout(context),
           ),
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Welcome to Day1Connect',
@@ -60,18 +70,14 @@ class LearnerDashboard extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 10),
-
             const Text(
               'What do you need help with today?',
               style: TextStyle(
                 fontSize: 18,
               ),
             ),
-
             const SizedBox(height: 30),
-
             Wrap(
               spacing: 10,
               runSpacing: 10,
@@ -83,9 +89,7 @@ class LearnerDashboard extends StatelessWidget {
                 Chip(label: Text('Data Analytics')),
               ],
             ),
-
             const SizedBox(height: 40),
-
             SizedBox(
               width: double.infinity,
               height: 55,
@@ -94,8 +98,7 @@ class LearnerDashboard extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          const SupportRequestPage(),
+                      builder: (_) => const SupportRequestPage(),
                     ),
                   );
                 },
@@ -104,9 +107,7 @@ class LearnerDashboard extends StatelessWidget {
                 ),
               ),
             ),
-
             const SizedBox(height: 15),
-
             SizedBox(
               width: double.infinity,
               height: 55,
@@ -115,8 +116,7 @@ class LearnerDashboard extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          const MyRequestsPage(),
+                      builder: (_) => const MyRequestsPage(),
                     ),
                   );
                 },

@@ -1,10 +1,9 @@
-// ignore_for_file: use_build_context_synchronously
-
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../profile/profile_page.dart';
+import '../notifications/notifications_page.dart';
 import '../auth/login_page.dart';
 import 'my_assigned_requests_page.dart';
 
@@ -52,6 +51,7 @@ class _MentorDashboardState
       })
           .eq('id', request['id']);
 
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -62,9 +62,12 @@ class _MentorDashboardState
 
       loadRequests();
     } catch (e) {
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
+          content: Text(
+            e.toString(),
+          ),
         ),
       );
     }
@@ -89,23 +92,39 @@ class _MentorDashboardState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mentor Dashboard'),
+        title: const Text(
+          'Mentor Dashboard',
+        ),
         actions: [
           IconButton(
+            icon: const Icon(
+              Icons.notifications,
+            ),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
+                  builder: (_) =>
+                      const NotificationsPage(),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.person),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
                       const ProfilePage(),
                 ),
               );
             },
-            icon: const Icon(Icons.person),
           ),
           IconButton(
-            onPressed: logout,
             icon: const Icon(Icons.logout),
+            onPressed: logout,
           ),
         ],
       ),
@@ -115,7 +134,7 @@ class _MentorDashboardState
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
+              builder: (_) =>
                   const MyAssignedRequestsPage(),
             ),
           );
@@ -143,8 +162,7 @@ class _MentorDashboardState
 
                     return Card(
                       margin:
-                          const EdgeInsets.all(
-                              10),
+                          const EdgeInsets.all(10),
                       child: ListTile(
                         title: Text(
                           request['title'] ??
@@ -154,13 +172,14 @@ class _MentorDashboardState
                           request['description'] ??
                               '',
                         ),
-                        trailing:
-                            ElevatedButton(
+                        trailing: ElevatedButton(
                           onPressed: () =>
                               acceptRequest(
-                                  request),
+                            request,
+                          ),
                           child: const Text(
-                              'Accept'),
+                            'Accept',
+                          ),
                         ),
                       ),
                     );

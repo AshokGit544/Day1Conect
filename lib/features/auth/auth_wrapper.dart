@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -15,38 +16,37 @@ class AuthWrapper extends StatefulWidget {
 class _AuthWrapperState extends State<AuthWrapper> {
   Future<Widget> determineStartPage() async {
     try {
-      final session =
-          Supabase.instance.client.auth.currentSession;
-
-      print('SESSION: $session');
-
-      final user =
-          Supabase.instance.client.auth.currentUser;
-
-      print('USER: ${user?.id}');
+      final user = Supabase.instance.client.auth.currentUser;
 
       if (user == null) {
-        print('NO USER FOUND');
         return const HomePage();
       }
 
-      final profile = await Supabase.instance.client
+      var profile = await Supabase.instance.client
           .from('profiles')
           .select()
           .eq('id', user.id)
           .maybeSingle();
 
-      print('PROFILE: $profile');
-
       if (profile == null) {
-        print('PROFILE NOT FOUND');
-        return const HomePage();
+        await Supabase.instance.client
+            .from('profiles')
+            .insert({
+          'id': user.id,
+          'email': user.email,
+        });
+
+        profile = await Supabase.instance.client
+            .from('profiles')
+            .select()
+            .eq('id', user.id)
+            .maybeSingle();
       }
 
       final role =
-          (profile['role'] ?? '').toString().toLowerCase();
-
-      print('ROLE: $role');
+          (profile?['role'] ?? '')
+              .toString()
+              .toLowerCase();
 
       if (role == 'learner') {
         return const LearnerDashboard();
@@ -58,7 +58,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
       return const HomePage();
     } catch (e) {
-      print('AUTH WRAPPER ERROR: $e');
+      debugPrint('AuthWrapper Error: $e');
       return const HomePage();
     }
   }
