@@ -6,13 +6,19 @@ class SupportRequestPage extends StatefulWidget {
   const SupportRequestPage({super.key});
 
   @override
-  State<SupportRequestPage> createState() => _SupportRequestPageState();
+  State<SupportRequestPage> createState() =>
+      _SupportRequestPageState();
 }
 
-class _SupportRequestPageState extends State<SupportRequestPage> {
+class _SupportRequestPageState
+    extends State<SupportRequestPage> {
   final _titleController = TextEditingController();
-  final _categoryController = TextEditingController();
-  final _descriptionController = TextEditingController();
+  final _categoryController =
+      TextEditingController();
+  final _descriptionController =
+      TextEditingController();
+
+  bool isLoading = false;
 
   @override
   void dispose() {
@@ -24,12 +30,19 @@ class _SupportRequestPageState extends State<SupportRequestPage> {
 
   Future<void> submitRequest() async {
     try {
-      final user = Supabase.instance.client.auth.currentUser;
+      setState(() {
+        isLoading = true;
+      });
+
+      final user =
+          Supabase.instance.client.auth.currentUser;
 
       if (user == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('User not logged in'),
+            content: Text(
+              'User not logged in',
+            ),
           ),
         );
         return;
@@ -40,27 +53,34 @@ class _SupportRequestPageState extends State<SupportRequestPage> {
           .insert({
         'learner_id': user.id,
         'title': _titleController.text.trim(),
-        'description': _descriptionController.text.trim(),
+        'description':
+            _descriptionController.text.trim(),
         'status': 'open',
       });
 
-      // ignore: use_build_context_synchronously
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Request submitted successfully'),
+          content: Text(
+            'Request submitted successfully',
+          ),
         ),
       );
 
-      _titleController.clear();
-      _categoryController.clear();
-      _descriptionController.clear();
+      Navigator.pop(context);
     } catch (e) {
-      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
@@ -70,7 +90,7 @@ class _SupportRequestPageState extends State<SupportRequestPage> {
       appBar: AppBar(
         title: const Text('Support Request'),
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
@@ -109,10 +129,13 @@ class _SupportRequestPageState extends State<SupportRequestPage> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: submitRequest,
-                child: const Text(
-                  'Submit Request',
-                ),
+                onPressed:
+                    isLoading ? null : submitRequest,
+                child: isLoading
+                    ? const CircularProgressIndicator()
+                    : const Text(
+                        'Submit Request',
+                      ),
               ),
             ),
           ],

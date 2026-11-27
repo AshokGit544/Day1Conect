@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'core/constants/app_secrets.dart';
 import 'core/services/supabase_service.dart';
-import 'features/home/home_page.dart';
+import 'features/auth/auth_wrapper.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +23,7 @@ class Day1ConnectApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: HomePage(),
+      home: AuthWrapper(),
     );
   }
 }

@@ -1,12 +1,24 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../learner/learner_dashboard.dart';
 import '../mentor/mentor_dashboard.dart';
 
 class RoleSelectionPage extends StatelessWidget {
   const RoleSelectionPage({super.key});
+
+  Future<void> saveRole(String role) async {
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user == null) return;
+
+    await Supabase.instance.client
+        .from('profiles')
+        .update({
+      'role': role,
+    })
+        .eq('id', user.id);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +27,9 @@ class RoleSelectionPage extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final cardWidth =
-                constraints.maxWidth < 640 ? constraints.maxWidth - 48 : 300.0;
+                constraints.maxWidth < 640
+                    ? constraints.maxWidth - 48
+                    : 300.0;
 
             return SingleChildScrollView(
               child: ConstrainedBox(
@@ -30,7 +44,8 @@ class RoleSelectionPage extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment:
+                            MainAxisAlignment.center,
                         children: [
                           const Text(
                             'Choose Your Role',
@@ -44,7 +59,8 @@ class RoleSelectionPage extends StatelessWidget {
                           const SizedBox(height: 40),
 
                           Wrap(
-                            alignment: WrapAlignment.center,
+                            alignment:
+                                WrapAlignment.center,
                             spacing: 24,
                             runSpacing: 24,
                             children: [
@@ -55,8 +71,13 @@ class RoleSelectionPage extends StatelessWidget {
                                     'Build your skills with support',
                                 icon: Icons.school_outlined,
                                 color: Colors.blue,
-                                onTap: () {
-                                  Navigator.of(context).pushReplacement(
+                                onTap: () async {
+                                  await saveRole(
+                                    'learner',
+                                  );
+
+                                  Navigator.of(context)
+                                      .pushReplacement(
                                     MaterialPageRoute(
                                       builder: (_) =>
                                           const LearnerDashboard(),
@@ -70,10 +91,16 @@ class RoleSelectionPage extends StatelessWidget {
                                 title: 'Mentor',
                                 subtitle:
                                     'Share your experience',
-                                icon: Icons.people_outline,
+                                icon:
+                                    Icons.people_outline,
                                 color: Colors.green,
-                                onTap: () {
-                                  Navigator.of(context).pushReplacement(
+                                onTap: () async {
+                                  await saveRole(
+                                    'mentor',
+                                  );
+
+                                  Navigator.of(context)
+                                      .pushReplacement(
                                     MaterialPageRoute(
                                       builder: (_) =>
                                           const MentorDashboard(),
@@ -126,7 +153,8 @@ class _RoleCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment:
+                  MainAxisAlignment.center,
               children: [
                 Icon(
                   icon,
