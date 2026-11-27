@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../chat/request_chat_page.dart';
+
+class MyAssignedRequestsPage extends StatefulWidget {
+  const MyAssignedRequestsPage({super.key});
+
+  @override
+  State<MyAssignedRequestsPage> createState() =>
+      _MyAssignedRequestsPageState();
+}
+
+class _MyAssignedRequestsPageState
+    extends State<MyAssignedRequestsPage> {
+  List<dynamic> requests = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadRequests();
+  }
+
+  Future<void> loadRequests() async {
+    final user = Supabase.instance.client.auth.currentUser;
+
+    final data = await Supabase.instance.client
+        .from('support_requests')
+        .select()
+        .eq('mentor_id', user!.id);
+
+    setState(() {
+      requests = data;
+      isLoading = false;
+    });
+  }
+
+  Future<void> markCompleted(dynamic request) async {
+    try {
+      await Supabase.instance.client
+          .from('support_requests')
+          .update({
+        'status': 'completed',
+      })
+          .eq('id', request['id']);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Request marked as completed'),
+        ),
+      );
+
+      loadRequests();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Assigned Requests'),
+      ),
+      body: isLoading
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : requests.isEmpty
+              ? const Center(
+                  child: Text('No assigned requests'),
+                )
+              : ListView.builder(
+                  itemCount: requests.length,
+                  itemBuilder: (context, index) {
+                    final request = requests[index];
+
+                    return Card(
+                      margin: const EdgeInsets.all(10),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              request['title'] ?? '',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            Text(
+                              request['description'] ?? '',
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            Text(
+                              'Status: ${request['status']}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              RequestChatPage(
+                                            requestId: request['id']
+                                                .toString(),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: const Text('Chat'),
+                                  ),
+                                ),
+
+                                const SizedBox(width: 10),
+
+                                Expanded(
+                                  child: ElevatedButton(
+                                    onPressed:
+                                        request['status'] ==
+                                                'completed'
+                                            ? null
+                                            : () => markCompleted(
+                                                  request,
+                                                ),
+                                    child: const Text(
+                                      'Complete',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+    );
+  }
+}
