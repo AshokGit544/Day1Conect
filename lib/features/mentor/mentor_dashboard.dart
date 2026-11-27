@@ -1,19 +1,20 @@
-// ignore: deprecated_member_use
-// ignore_for_file: use_build_context_synchronously
-
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../profile/profile_page.dart';
+import '../auth/login_page.dart';
 import 'my_assigned_requests_page.dart';
 
 class MentorDashboard extends StatefulWidget {
   const MentorDashboard({super.key});
 
   @override
-  State<MentorDashboard> createState() => _MentorDashboardState();
+  State<MentorDashboard> createState() =>
+      _MentorDashboardState();
 }
 
-class _MentorDashboardState extends State<MentorDashboard> {
+class _MentorDashboardState
+    extends State<MentorDashboard> {
   List<dynamic> requests = [];
   bool isLoading = true;
 
@@ -37,7 +38,8 @@ class _MentorDashboardState extends State<MentorDashboard> {
 
   Future<void> acceptRequest(dynamic request) async {
     try {
-      final user = Supabase.instance.client.auth.currentUser;
+      final user =
+          Supabase.instance.client.auth.currentUser;
 
       await Supabase.instance.client
           .from('support_requests')
@@ -49,7 +51,9 @@ class _MentorDashboardState extends State<MentorDashboard> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Request accepted successfully'),
+          content: Text(
+            'Request accepted successfully',
+          ),
         ),
       );
 
@@ -63,14 +67,47 @@ class _MentorDashboardState extends State<MentorDashboard> {
     }
   }
 
+  Future<void> logout() async {
+    await Supabase.instance.client.auth.signOut();
+
+    if (!mounted) return;
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            const LoginPage(),
+      ),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mentor Dashboard'),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      const ProfilePage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.person),
+          ),
+          IconButton(
+            onPressed: logout,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
       ),
-
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton:
+          FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
             context,
@@ -83,33 +120,44 @@ class _MentorDashboardState extends State<MentorDashboard> {
         icon: const Icon(Icons.assignment),
         label: const Text('Assigned'),
       ),
-
       body: isLoading
           ? const Center(
-              child: CircularProgressIndicator(),
+              child:
+                  CircularProgressIndicator(),
             )
           : requests.isEmpty
               ? const Center(
-                  child: Text('No open requests'),
+                  child: Text(
+                    'No open requests',
+                  ),
                 )
               : ListView.builder(
                   itemCount: requests.length,
-                  itemBuilder: (context, index) {
-                    final request = requests[index];
+                  itemBuilder:
+                      (context, index) {
+                    final request =
+                        requests[index];
 
                     return Card(
-                      margin: const EdgeInsets.all(10),
+                      margin:
+                          const EdgeInsets.all(
+                              10),
                       child: ListTile(
                         title: Text(
-                          request['title'] ?? '',
+                          request['title'] ??
+                              '',
                         ),
                         subtitle: Text(
-                          request['description'] ?? '',
+                          request['description'] ??
+                              '',
                         ),
-                        trailing: ElevatedButton(
+                        trailing:
+                            ElevatedButton(
                           onPressed: () =>
-                              acceptRequest(request),
-                          child: const Text('Accept'),
+                              acceptRequest(
+                                  request),
+                          child: const Text(
+                              'Accept'),
                         ),
                       ),
                     );

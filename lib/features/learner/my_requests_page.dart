@@ -1,6 +1,8 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../chat/request_chat_page.dart';
+import '../reviews/review_page.dart';
 
 class MyRequestsPage extends StatefulWidget {
   const MyRequestsPage({super.key});
@@ -38,6 +40,7 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
         isLoading = false;
       });
 
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
@@ -67,40 +70,92 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
 
                     return Card(
                       margin: const EdgeInsets.all(10),
-                      child: ListTile(
-                        title: Text(
-                          request['title'] ?? '',
-                        ),
-                        subtitle: Column(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
                           children: [
                             Text(
+                              request['title'] ?? '',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            Text(
                               request['description'] ?? '',
                             ),
+
                             const SizedBox(height: 8),
+
                             Text(
                               'Status: ${request['status']}',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ],
-                        ),
-                        trailing: ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    RequestChatPage(
-                                  requestId:
-                                      request['id'].toString(),
+
+                            const SizedBox(height: 12),
+
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              RequestChatPage(
+                                            requestId:
+                                                request['id']
+                                                    .toString(),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: const Text(
+                                      'Chat',
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                          child: const Text('Chat'),
+
+                                if (request['status'] ==
+                                    'completed') ...[
+                                  const SizedBox(width: 10),
+
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                ReviewPage(
+                                              requestId: request[
+                                                      'id']
+                                                  .toString(),
+                                              mentorId: request[
+                                                          'mentor_id']
+                                                      ?.toString() ??
+                                                  '',
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: const Text(
+                                        'Review',
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     );

@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../chat/request_chat_page.dart';
@@ -44,6 +45,7 @@ class _MyAssignedRequestsPageState
       })
           .eq('id', request['id']);
 
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Request marked as completed'),
@@ -52,6 +54,7 @@ class _MyAssignedRequestsPageState
 
       loadRequests();
     } catch (e) {
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
