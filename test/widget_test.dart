@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 
 import 'package:day1connect/features/home/home_page.dart';
+import 'package:day1connect/features/auth/login_page.dart';
 import 'package:day1connect/features/auth/register_page.dart';
 
 void main() {
@@ -18,7 +19,7 @@ void main() {
     await tester.tap(find.text('Find your mentor').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.byType(LoginPage), findsOneWidget);
   });
 
   testWidgets('Become a mentor opens registration', (

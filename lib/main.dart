@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'core/constants/app_secrets.dart';
 import 'core/services/supabase_service.dart';
+import 'core/theme/app_theme.dart';
 import 'features/auth/auth_wrapper.dart';
 
 Future<void> main() async {
@@ -21,8 +22,9 @@ class Day1ConnectApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
       home: AuthWrapper(),
     );
   }
